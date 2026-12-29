@@ -1,0 +1,11 @@
+# data (download separately, see data/README.md)
+data/contoso-coffee-dummy-data/
+*.zip
+# terraform
+terraform/.terraform/
+terraform/*.tfstate*
+terraform/*.tfvars
+!terraform/terraform.tfvars.example
+# python
+__pycache__/
+.venv/

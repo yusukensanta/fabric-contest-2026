@@ -1,0 +1,6 @@
+# 試用版キャパシティで進める場合（ワークスペースはポータルで作成）:
+# workspace_id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+#
+# F2 従量キャパシティを使う場合:
+# capacity_name = "your-fabric-capacity-name"
+unit_price_jpy = 30

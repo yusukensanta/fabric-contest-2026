@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="760" viewBox="0 0 1180 760" font-family="'Noto Sans CJK JP',sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#44546a"/>
+    </marker>
+    <style>
+      .box { fill:#ffffff; stroke:#44546a; stroke-width:1.4; rx:8; }
+      .src { fill:#eef4fb; stroke:#2f5597; }
+      .ing { fill:#e8f3ec; stroke:#38761d; }
+      .lake { fill:#fdf3e3; stroke:#bf8f00; }
+      .proc { fill:#f3eafd; stroke:#674ea7; }
+      .sem { fill:#fdecec; stroke:#a61c1c; }
+      .out { fill:#e8f6f8; stroke:#0b5394; }
+      .ops { fill:#f2f2f2; stroke:#666666; stroke-dasharray:5 3; }
+      .t { font-size:14px; fill:#1f1f1f; font-weight:600; }
+      .s { font-size:11.5px; fill:#444444; }
+      .h { font-size:15px; fill:#1f1f1f; font-weight:700; }
+      .lbl { font-size:11px; fill:#44546a; }
+      .flow { stroke:#44546a; stroke-width:1.6; fill:none; marker-end:url(#arr); }
+    </style>
+  </defs>
+
+  <text x="20" y="34" class="h" font-size="19">Microsoft Fabric 構成図 — 停止欠落の検知と「回避できた損失」の金額化</text>
+  <text x="20" y="56" class="s">Contoso Coffee ダミーデータ（05 施設・エネルギー＋01 店舗マスタ／休業記録＋00 共通カレンダー）／ Fabric 試用版で構築</text>
+
+  <!-- Sources -->
+  <text x="20" y="92" class="h">① データソース</text>
+  <rect class="box src" x="20" y="102" width="230" height="86"/>
+  <text x="32" y="124" class="t">energy_usage_30min</text>
+  <text x="32" y="143" class="s">30分値・73万行（電力kWh／ガスm³／外気温）</text>
+  <text x="32" y="160" class="s">2024-11〜2026-10・22拠点</text>
+  <text x="32" y="177" class="s">年次CSV ×3ファイル</text>
+
+  <rect class="box src" x="20" y="202" width="230" height="86"/>
+  <text x="32" y="224" class="t">hvac_settings_log</text>
+  <text x="32" y="243" class="s">空調イベント 30,810件</text>
+  <text x="32" y="260" class="s">運転開始／停止・モード変更・設定変更</text>
+  <text x="32" y="277" class="s">changed_by（スケジュール／手動／BEMS）</text>
+
+  <rect class="box src" x="20" y="302" width="230" height="86"/>
+  <text x="32" y="324" class="t">sites ／ stores ／ store_closures</text>
+  <text x="32" y="343" class="s">拠点マスタ22件・店舗の営業時間</text>
+  <text x="32" y="360" class="s">休業記録141件（休業日・短縮営業）</text>
+  <text x="32" y="377" class="s">00_common カレンダー（祝日・会計年度）</text>
+
+  <!-- Ingestion -->
+  <text x="300" y="92" class="h">② 取り込み</text>
+  <rect class="box ing" x="300" y="150" width="200" height="120"/>
+  <text x="312" y="174" class="t">Data Factory パイプライン</text>
+  <text x="312" y="194" class="s">Copy アクティビティで</text>
+  <text x="312" y="211" class="s">OneLake Files（Raw）へ着地</text>
+  <text x="312" y="228" class="s">ファイル単位で冪等に再実行可能</text>
+  <text x="312" y="252" class="s">※ 初回は手動アップロードでも可</text>
+
+  <path class="flow" d="M250,145 L300,180"/>
+  <path class="flow" d="M250,245 L300,210"/>
+  <path class="flow" d="M250,345 L300,240"/>
+
+  <!-- Lakehouse -->
+  <text x="550" y="92" class="h">③ OneLake / Lakehouse（Delta Table）</text>
+  <rect class="box lake" x="550" y="102" width="290" height="76"/>
+  <text x="562" y="124" class="t">Bronze： raw_energy / raw_hvac / raw_master</text>
+  <text x="562" y="143" class="s">原本そのまま（型のみ最小限付与）</text>
+  <text x="562" y="160" class="s">再処理は常にここからやり直せる</text>
+
+  <rect class="box lake" x="550" y="192" width="290" height="96"/>
+  <text x="562" y="214" class="t">Silver： 整形済み</text>
+  <text x="562" y="233" class="s">energy_30min（欠損・重複の処理を明記）</text>
+  <text x="562" y="250" class="s">hvac_intervals ★ 開始／停止ペアから</text>
+  <text x="562" y="267" class="s">「運転区間」と設定状態（温度・モード）を復元</text>
+
+  <rect class="box lake" x="550" y="302" width="290" height="110"/>
+  <text x="562" y="324" class="t">Gold： 分析用</text>
+  <text x="562" y="343" class="s">fact_energy_state ★ 30分グリッドへ</text>
+  <text x="562" y="360" class="s">空調状態を as-of 結合（後方参照）</text>
+  <text x="562" y="377" class="s">alert_intervals： 16時間超の連続運転（停止欠落）を検知</text>
+  <text x="562" y="394" class="s">agg_waste_daily： 回避できた損失の金額化（拠点 × 日）</text>
+
+  <path class="flow" d="M500,210 L550,140"/>
+  <path class="flow" d="M695,178 L695,192"/>
+  <path class="flow" d="M695,288 L695,302"/>
+
+  <!-- Processing -->
+  <text x="890" y="92" class="h">④ 加工</text>
+  <rect class="box proc" x="890" y="150" width="270" height="120"/>
+  <text x="902" y="174" class="t">Fabric Notebook（PySpark）</text>
+  <text x="902" y="194" class="s">Bronze → Silver → Gold を実行</text>
+  <text x="902" y="211" class="s">状態復元と as-of 結合が処理の核</text>
+  <text x="902" y="228" class="s">パイプラインからスケジュール実行</text>
+  <text x="902" y="252" class="s">コードは Git 管理（再現性）</text>
+  <path class="flow" d="M890,190 C860,190 860,240 840,240"/>
+  <path class="flow" d="M890,240 C855,240 855,350 840,350"/>
+
+  <!-- Semantic + BI -->
+  <text x="550" y="452" class="h">⑤ 提供</text>
+  <rect class="box sem" x="550" y="462" width="290" height="86"/>
+  <text x="562" y="484" class="t">Semantic Model（Direct Lake）</text>
+  <text x="562" y="503" class="s">メジャー定義： 無駄kWh／金額換算</text>
+  <text x="562" y="520" class="s">電力単価はパラメータ化（前提を明示）</text>
+  <text x="562" y="537" class="s">拠点・類型・期間の切り口を定義</text>
+
+  <rect class="box out" x="890" y="462" width="270" height="86"/>
+  <text x="902" y="484" class="t">Power BI レポート</text>
+  <text x="902" y="503" class="s">拠点別ランキング／無駄の内訳</text>
+  <text x="902" y="520" class="s">深夜帯ヒートマップ／設定温度の推移</text>
+  <text x="902" y="537" class="s">→ Zenn記事の図表として使用</text>
+
+  <path class="flow" d="M695,412 L695,462"/>
+  <path class="flow" d="M840,505 L890,505"/>
+
+  <!-- Design decisions -->
+  <rect class="box ops" x="20" y="462" width="480" height="150"/>
+  <text x="32" y="486" class="t">設計判断（記事で明示する）</text>
+  <text x="32" y="508" class="s">・ Real-Time Intelligence は使わない： 対象は履歴バッチであり、</text>
+  <text x="32" y="525" class="s">　ストリーミング要件がないため（過剰な機能選択を避ける）</text>
+  <text x="32" y="546" class="s">・ Warehouse ではなく Lakehouse： 半構造の状態復元処理が</text>
+  <text x="32" y="563" class="s">　中心で、Notebook／Spark が主戦場になるため</text>
+  <text x="32" y="584" class="s">・ Data Agent は使わない： 試用版対象外＋本テーマは</text>
+  <text x="32" y="601" class="s">　定量集計が主で、自然言語QAの必然性が薄いため</text>
+
+  <!-- Ops -->
+  <rect class="box ops" x="550" y="580" width="610" height="90"/>
+  <text x="562" y="604" class="t">⑥ 運用・再現性</text>
+  <text x="562" y="624" class="s">Workspace の Git 統合で Notebook／Semantic Model／レポート定義をコード管理</text>
+  <text x="562" y="641" class="s">拡張候補： Activator で「時間外運転が閾値超過」の通知、Deployment Pipeline で検証→本番</text>
+  <text x="562" y="658" class="s">コスト： 試用版キャパシティ内で完結（有償容量は使わない）</text>
+
+</svg>

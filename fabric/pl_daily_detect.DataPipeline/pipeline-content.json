@@ -1,0 +1,18 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "name": "nb_01_silver",
+        "type": "TridentNotebook",
+        "typeProperties": {},
+        "dependsOn": []
+      },
+      {
+        "name": "nb_02_detect",
+        "type": "TridentNotebook",
+        "typeProperties": {},
+        "dependsOn": [{ "activity": "nb_01_silver", "dependencyConditions": ["Succeeded"] }]
+      }
+    ]
+  }
+}
