@@ -34,7 +34,7 @@ Zenn 記事投稿コンテスト「Microsoft Fabric 2026」への応募作。
 | `src/local_trial.py` | Fabric の外で同じ数字を再現する Polars 版（検証用） |
 | `tests/expected_values.md` | 合格ライン（区間数・超過kWh・金額） |
 | `data/README.md` | ダミーデータの入手先と配置方法（データ本体は含まない） |
-| `docs/` | 構成図・記事アウトライン・スクリーンショット |
+| `docs/` | 構成図・設計ドキュメント（冪等性・拡張性・データモデル）・記事アウトライン・スクリーンショット |
 
 ## 再現手順
 
