@@ -52,26 +52,30 @@ def reconstruct_intervals(hvac: pl.DataFrame) -> pl.DataFrame:
         ["site_id", "zone", "event_time", "event_type"]
     )
     for (site, zone), g in events.group_by(["site_id", "zone"], maintain_order=True):
-        open_time, dup = None, 0
+        open_time, dup, first_dup = None, 0, None
         for ev_time, ev_type in zip(g["event_time"], g["event_type"]):
             if ev_type == "運転開始":
                 if open_time is None:
-                    open_time, dup = ev_time, 0
+                    open_time, dup, first_dup = ev_time, 0, None
                 else:
                     dup += 1
+                    if first_dup is None:
+                        first_dup = ev_time  # ルールBの検知可能時刻（翌朝バッチで確定）
             elif ev_type == "運転停止" and open_time is not None:
                 rows.append({
                     "site_id": site, "zone": zone, "start": open_time, "stop": ev_time,
                     "hours": (ev_time - open_time).total_seconds() / 3600,
-                    "duplicate_starts": dup,
+                    "duplicate_starts": dup, "first_duplicate_start": first_dup,
                 })
-                open_time, dup = None, 0
+                open_time, dup, first_dup = None, 0, None
         if open_time is not None:  # 閉じていない区間（データ期間末尾）
             rows.append({
                 "site_id": site, "zone": zone, "start": open_time, "stop": None,
-                "hours": None, "duplicate_starts": dup,
+                "hours": None, "duplicate_starts": dup, "first_duplicate_start": first_dup,
             })
-    return pl.DataFrame(rows).sort("start")
+    return pl.DataFrame(
+        rows, schema_overrides={"first_duplicate_start": pl.Datetime}
+    ).sort("start")
 
 
 def outside_hours(intervals: pl.DataFrame, stores: pl.DataFrame,
@@ -171,7 +175,7 @@ def main():
     print(f"{LONG_RUN_HOURS}時間超の区間: {long_runs.height} 本")
     for r in long_runs.iter_rows(named=True):
         print(f"  {r['site_id']} {r['zone']} {r['start']} -> {r['stop']} = {r['hours']:.2f} h"
-              f"（重複開始 {r['duplicate_starts']} 件）")
+              f"（重複開始 {r['duplicate_starts']} 件、ルールB検知可能 {r['first_duplicate_start']}）")
 
     out = outside_hours(intervals, stores, closures)
     print(f"時間外運転の合計: {sum(out.values()):.0f} h（内訳: {out}）")
