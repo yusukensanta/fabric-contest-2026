@@ -1,0 +1,16 @@
+[project]
+name = "fabric-contest-2026"
+version = "0.1.0"
+description = "Microsoft Fabric contest entry: detecting a 24.5-day HVAC runaway (missing stop events) via state reconstruction and as-of joins, and pricing the avoidable loss."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "polars>=1.0",
+    "deltalake>=0.18",
+]
+
+# アプリケーション型プロジェクト（配布パッケージではない）。
+# 依存管理は uv で行い、uv.lock を正とする。
+[tool.uv]
+package = false

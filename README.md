@@ -39,7 +39,7 @@ Zenn 記事投稿コンテスト「Microsoft Fabric 2026」への応募作。
 ## 再現手順
 
 1. データを取得して `data/contoso-coffee-dummy-data/` に展開する（`data/README.md` 参照）
-2. ローカル検証：`pip install -r src/requirements.txt` → `python src/local_trial.py --data data/contoso-coffee-dummy-data/data` で `tests/expected_values.md` の数字が出ることを確認
+2. ローカル検証：依存管理は uv（`pyproject.toml` ＋ `uv.lock` が正）。`uv sync` → `uv run python src/local_trial.py --data data/contoso-coffee-dummy-data/data` で `tests/expected_values.md` の数字が出ることを確認
 
    実行結果（2026-12-29 実測）：
 
