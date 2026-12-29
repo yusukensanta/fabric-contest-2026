@@ -21,7 +21,7 @@ Zenn 記事投稿コンテスト「Microsoft Fabric 2026」への応募作。
 
 - 取り込み：Data Factory パイプライン → OneLake Files（Raw）
 - 保管：Lakehouse の Bronze / Silver / Gold（Delta Table）
-- 加工：Notebook 2本（整形／状態復元・as-of 結合・検知・金額化）。データ量に対して Spark は過剰なため pandas で処理する
+- 加工：Notebook 2本（整形／状態復元・as-of 結合・検知・金額化）。処理は Polars で行う（データ量に対して Spark は過剰。as-of 結合は Polars の `join_asof` が担う）
 - 提供：Direct Lake の Semantic Model → Power BI（単価はパラメータ化し、前提を動かせる形にする）
 - 使わないもの（判断として明示）：Real-Time Intelligence（対象は履歴バッチ）、Data Agent（試用版対象外かつ必然性が薄い）
 
@@ -31,7 +31,7 @@ Zenn 記事投稿コンテスト「Microsoft Fabric 2026」への応募作。
 |---|---|
 | `terraform/` | ワークスペース・Lakehouse・Notebook・Pipeline の定義（microsoft/fabric プロバイダ 1.16、`terraform validate` 通過済み） |
 | `fabric/` | Fabric アイテム定義（Git 統合形式）。Notebook のコードと Pipeline 定義 |
-| `src/local_trial.py` | Fabric の外で同じ数字を再現する pandas 版（検証用） |
+| `src/local_trial.py` | Fabric の外で同じ数字を再現する Polars 版（検証用） |
 | `tests/expected_values.md` | 合格ライン（区間数・超過kWh・金額） |
 | `data/README.md` | ダミーデータの入手先と配置方法（データ本体は含まない） |
 | `docs/` | 構成図・記事アウトライン・スクリーンショット |

@@ -83,7 +83,7 @@
   <!-- Processing -->
   <text x="890" y="92" class="h">④ 加工</text>
   <rect class="box proc" x="890" y="150" width="270" height="120"/>
-  <text x="902" y="174" class="t">Fabric Notebook（PySpark）</text>
+  <text x="902" y="174" class="t">Fabric Notebook（Polars）</text>
   <text x="902" y="194" class="s">Bronze → Silver → Gold を実行</text>
   <text x="902" y="211" class="s">状態復元と as-of 結合が処理の核</text>
   <text x="902" y="228" class="s">パイプラインからスケジュール実行</text>
