@@ -3,6 +3,7 @@
 **止まらなかった空調を探す — Microsoft Fabric で「停止イベントの欠落」を検知し、回避できた損失を金額化する**
 
 Zenn 記事投稿コンテスト「Microsoft Fabric 2026」への応募作。
+コンテスト公式ページ：https://zenn.dev/contests/microsoft-fabric-2026
 架空企業 Contoso Coffee のダミーデータ（施設・エネルギー）を題材に、空調の運転ログから「状態」を復元し、24.5日間止まらなかった空調を検知するまでの記録。
 
 ## 見つけたもの
